@@ -1,28 +1,14 @@
 // Define the delay in milliseconds after the page loads
 const delayAfterPageLoad = 1000; // Adjust this delay as needed
 
-// Function to click elements with the "map-layer-selected" class
+// Function to deselect all active map layers (themes)
 function clickMapLayerSelected() {
-  // List of class selectors to check
-  const layerSelectors = [
-    ".map-layer.analytics-map-layer--skigebiete",
-    ".map-layer.analytics-map-layer--langlaufen",
-    ".map-layer.analytics-map-layer--unterkuenfte",
-    ".map-layer.analytics-map-layer--sommerinfos",
-    ".map-layer.analytics-map-layer--wandertouren",
-    ".map-layer.analytics-map-layer--wintertouren",
-    ".map-layer.analytics-map-layer--biketouren",
-    ".map-layer.analytics-map-layer--lauftouren",
-    ".map-layer.analytics-map-layer--badeseen"
-  ];
+  // Every active layer has the "map-layer-selected" class, so no fixed list is needed
+  const selectedLayers = document.querySelectorAll(".map-layer.map-layer-selected");
 
-  // Loop through each selector and click the element if it contains "map-layer-selected"
-  layerSelectors.forEach(selector => {
-    const element = document.querySelector(selector);
-    if (element && element.classList.contains("map-layer-selected")) {
-      element.click(); // Click the element if it has the "map-layer-selected" class
-      console.log(`Clicked on element with selector: ${selector}`);
-    }
+  selectedLayers.forEach(element => {
+    element.click(); // Clicking an active layer switches it off
+    console.log(`Deselected map layer: ${element.id}`);
   });
 }
 
