@@ -1,10 +1,12 @@
-// Define the delay in milliseconds after the page loads
-const delayAfterPageLoad = 1000; // Adjust this delay as needed
+// How often to check whether the map has appeared, in milliseconds
+const checkInterval = 300;
+// Short pause after the map appears, so that bergfex can finish setting it up
+const delayAfterMapAppears = 500;
 
 // Function to deselect all active map layers (themes)
 function clickMapLayerSelected() {
   // Every active layer has the "map-layer-selected" class, so no fixed list is needed
-  const selectedLayers = document.querySelectorAll(".map-layer.map-layer-selected");
+  const selectedLayers = document.querySelectorAll("#siteMap .map-layer.map-layer-selected");
 
   selectedLayers.forEach(element => {
     element.click(); // Clicking an active layer switches it off
@@ -12,59 +14,57 @@ function clickMapLayerSelected() {
   });
 }
 
-// Function to click the button containing class "box-header"
-function clickBoxHeader() {
-  const boxHeaderButton = document.querySelector(".box-header");
-  if (boxHeaderButton) {
-    boxHeaderButton.click(); // Click the box-header button
-    console.log("Clicked the box-header button.");
-  } else {
-    console.log("Box-header button not found.");
+// Function to close the theme list, but only if it is open
+function collapseThemeList() {
+  const header = document.querySelector("#siteMap .box-header");
+  if (header && header.parentElement.classList.contains("expanded")) {
+    header.click();
+    console.log("Closed the theme list.");
   }
 }
 
-// Function to click the fullscreen button
-function clickFullscreenButton() {
-  const fullscreenButton = document.querySelector(".leaflet-control-fullscreen-button.leaflet-bar-part.analytics-map-action-fullscreen");
-  if (fullscreenButton) {
-    fullscreenButton.click(); // Click the fullscreen button
-    console.log("Clicked the fullscreen button.");
-  } else {
-    console.log("Fullscreen button not found.");
+// Function to switch to fullscreen, but only if the map is not in fullscreen yet
+function enterFullscreen() {
+  const map = document.querySelector("#siteMap");
+  const button = document.querySelector("#siteMap .analytics-map-action-fullscreen");
+  if (!button) {
+    console.log("bergfex OnlyMap: fullscreen button not found.");
+  } else if (!map.classList.contains("leaflet-pseudo-fullscreen")) {
+    button.click();
+    console.log("Switched to fullscreen.");
   }
 }
 
-// Listen for clicks on the .icon-map button
-document.addEventListener('click', (event) => {
-  if (event.target.classList.contains('icon-map')) {
-    console.log("Map button clicked, waiting for page load...");
+// The map counts as visible when it is shown and its theme list exists
+function isMapVisible() {
+  const map = document.querySelector("#siteMap");
+  return Boolean(map && map.getClientRects().length > 0 && map.querySelector(".map-layer"));
+}
 
-    // Wait until the new page is loaded
+// Tidy up the map once each time it appears (click on the map icon or page reload)
+let mapWasVisible = false;
+
+setInterval(() => {
+  const mapIsVisible = isMapVisible();
+
+  if (mapIsVisible && !mapWasVisible) {
     setTimeout(() => {
-      // Click on elements with the "map-layer-selected" class
       clickMapLayerSelected();
-
-      // Click the box-header button
-      clickBoxHeader();
-
-      // Click the fullscreen button
-      clickFullscreenButton();
+      collapseThemeList();
+      enterFullscreen();
 
       // Optionally, you can still hide the fullscreen-content-container if needed
       hideElement(".fullscreen-content-container");
-
-      console.log("Clicked on 'map-layer-selected' elements, box-header button, and fullscreen button.");
-    }, delayAfterPageLoad);
+    }, delayAfterMapAppears);
   }
-});
+
+  mapWasVisible = mapIsVisible;
+}, checkInterval);
 
 // Function to hide elements with the specified selector
 function hideElement(selector) {
   const element = document.querySelector(selector);
   if (element) {
     element.style.display = 'none';
-    console.log(`Hid element with selector: ${selector}`);
-  } else {
-    console.log(`Element with selector ${selector} not found.`);
   }
 }
