@@ -3,6 +3,9 @@
   "name": "bergfex OnlyMap",
   "description": "Show bergfex map in full screen.",
   "version": "0.6",
+  "permissions": [
+    "storage"
+  ],
   "content_scripts": [
     {
       "matches": [

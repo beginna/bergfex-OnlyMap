@@ -3,38 +3,29 @@ const checkInterval = 300;
 // Short pause after the map appears, so that bergfex can finish setting it up
 const delayAfterMapAppears = 500;
 
-// Name under which the selected themes are saved in the browser (localStorage)
-const storageKey = "bergfexOnlyMap.layers";
-
-// Read the saved themes. Without saved data, no theme is selected.
-function loadLayers() {
-  try {
-    const saved = JSON.parse(localStorage.getItem(storageKey));
-    return Array.isArray(saved) ? saved : [];
-  } catch (error) {
-    console.log("bergfex OnlyMap: could not read the saved themes.", error);
-    return [];
-  }
-}
+// Name under which the selected themes are saved in the storage of the extension.
+// This storage is shared by all bergfex domains.
+const storageKey = "selectedLayers";
 
 // Save the themes which are selected right now
 function saveLayers() {
   const selected = document.querySelectorAll("#siteMap .map-layer.map-layer-selected");
-  try {
-    localStorage.setItem(storageKey, JSON.stringify(Array.from(selected, element => element.id)));
-  } catch (error) {
-    console.log("bergfex OnlyMap: could not save the themes.", error);
-  }
+  chrome.storage.local.set({ [storageKey]: Array.from(selected, element => element.id) });
 }
 
-// Switch every theme on or off, so that it matches the saved state
-function restoreLayers() {
-  const saved = loadLayers();
+// Switch every theme on or off, so that it matches the saved state.
+// Without saved data, no theme is selected.
+function restoreLayers(whenDone) {
+  chrome.storage.local.get(storageKey, result => {
+    const saved = Array.isArray(result[storageKey]) ? result[storageKey] : [];
 
-  document.querySelectorAll("#siteMap .map-layer").forEach(element => {
-    if (element.classList.contains("map-layer-selected") !== saved.includes(element.id)) {
-      element.click();
-    }
+    document.querySelectorAll("#siteMap .map-layer").forEach(element => {
+      if (element.classList.contains("map-layer-selected") !== saved.includes(element.id)) {
+        element.click();
+      }
+    });
+
+    whenDone();
   });
 }
 
@@ -84,13 +75,14 @@ setInterval(() => {
 
   if (mapIsVisible && !mapWasVisible) {
     setTimeout(() => {
-      restoreLayers();
-      layersRestored = true;
-      collapseThemeList();
-      enterFullscreen();
+      restoreLayers(() => {
+        layersRestored = true;
+        collapseThemeList();
+        enterFullscreen();
 
-      // Optionally, you can still hide the fullscreen-content-container if needed
-      hideElement(".fullscreen-content-container");
+        // Optionally, you can still hide the fullscreen-content-container if needed
+        hideElement(".fullscreen-content-container");
+      });
     }, delayAfterMapAppears);
   }
 
