@@ -1,24 +1,22 @@
-# bergfex OnlyMap  
-One mouse click to show bergfex map in full screen.
+# bergfex OnlyMap
 
-This small browser extension simplifies opening the map on the bergfex website. With one mouse click, the bergfex map is opened in full screen without additional layers and themes.
+Browser extension that shows the bergfex map in full screen and switches off the map themes.
 
-## What bergfex OnlyMap does  
-★ opens bergfex map in full screen  
-★ deselects map layers / themes  
-★ minimizes navigation bar on the left  
+On bergfex, the map opens with several themes (ski resorts, tours, accommodations) already selected. This extension switches them off, closes the theme list and enables full screen. Themes you select yourself are remembered and restored on all bergfex domains.
 
-==============================  
+## Install
 
-Free and Open Source:  
-https://github.com/beginna/bergfex-OnlyMap  
+- [Firefox Add-ons](https://addons.mozilla.org/en-GB/firefox/addon/bergfex-onlymap/)
+- [Chrome Web Store](https://chrome.google.com/webstore/detail/bergfex-onlymap/dpdhedfejfioodmigcfcnnohciblpldl/)
 
-## Install  
-[Mozilla Add-ons Store](https://addons.mozilla.org/en-GB/firefox/addon/bergfex-onlymap/)  
-[Chrome Web Store](https://chrome.google.com/webstore/detail/bergfex-onlymap/dpdhedfejfioodmigcfcnnohciblpldl/)  
+## Privacy
 
-## Update  
-★ 0.6 rewritten and simplified  
-★ 0.0.5 removed sidebar  
-★ 0.0.4 added full screen compatibility for "my tours" map  
-★ 0.0.3 added full screen compatibility for "activities" map
+The extension collects and transmits no data. Your theme selection is stored locally in the browser (permission `storage`). It only runs on bergfex websites.
+
+## Notes
+
+Unofficial, not affiliated with bergfex. If bergfex changes its website, the extension may stop working; please open an issue.
+
+## License
+
+MIT

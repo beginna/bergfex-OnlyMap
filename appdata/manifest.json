@@ -1,10 +1,10 @@
 {
   "manifest_version": 3,
   "name": "bergfex OnlyMap",
-  "description": "Show bergfex map in full screen.",
-  "version": "0.6",
+  "description": "Shows the bergfex map in full screen and switches off the map themes.",
+  "version": "0.7",
   "permissions": [
-    "activeTab"
+    "storage"
   ],
   "content_scripts": [
     {
@@ -19,8 +19,7 @@
         "*://www.bergfex.si/*",
         "*://www.bergfex.es/*",
         "*://www.bergfex.cz/*",
-        "*://*.bergfex.com/*",
-        "*://www.bergfex.com/*"
+        "*://*.bergfex.com/*"
       ],
       "js": ["content.js"],
       "run_at": "document_end"
@@ -30,11 +29,15 @@
     "default_icon": "icons/icon.png"
   },
   "icons": {
-    "250": "icons/icon.png"
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
   },
-      "browser_specific_settings": {
+  "browser_specific_settings": {
     "gecko": {
-      "id": "bergfexOnlyMap@guerrillamail.org"
+      "id": "bergfexOnlyMap@guerrillamail.org",
+      "data_collection_permissions": {
+        "required": ["none"]
+      }
     }
   }
 }

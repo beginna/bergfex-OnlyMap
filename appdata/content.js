@@ -1,84 +1,102 @@
-// Define the delay in milliseconds after the page loads
-const delayAfterPageLoad = 1000; // Adjust this delay as needed
+// How often to check whether the map has appeared, in milliseconds
+const checkInterval = 300;
+// Short pause after the map appears, so that bergfex can finish setting it up
+const delayAfterMapAppears = 500;
 
-// Function to click elements with the "map-layer-selected" class
-function clickMapLayerSelected() {
-  // List of class selectors to check
-  const layerSelectors = [
-    ".map-layer.analytics-map-layer--skigebiete",
-    ".map-layer.analytics-map-layer--langlaufen",
-    ".map-layer.analytics-map-layer--unterkuenfte",
-    ".map-layer.analytics-map-layer--sommerinfos",
-    ".map-layer.analytics-map-layer--wandertouren",
-    ".map-layer.analytics-map-layer--wintertouren",
-    ".map-layer.analytics-map-layer--biketouren",
-    ".map-layer.analytics-map-layer--lauftouren",
-    ".map-layer.analytics-map-layer--badeseen"
-  ];
+// Name under which the selected themes are saved in the storage of the extension.
+// This storage is shared by all bergfex domains.
+const storageKey = "selectedLayers";
 
-  // Loop through each selector and click the element if it contains "map-layer-selected"
-  layerSelectors.forEach(selector => {
-    const element = document.querySelector(selector);
-    if (element && element.classList.contains("map-layer-selected")) {
-      element.click(); // Click the element if it has the "map-layer-selected" class
-      console.log(`Clicked on element with selector: ${selector}`);
-    }
+// Save the themes which are selected right now
+function saveLayers() {
+  const selected = document.querySelectorAll("#siteMap .map-layer.map-layer-selected");
+  chrome.storage.local.set({ [storageKey]: Array.from(selected, element => element.id) });
+}
+
+// Switch every theme on or off, so that it matches the saved state.
+// Without saved data, no theme is selected.
+function restoreLayers(whenDone) {
+  chrome.storage.local.get(storageKey, result => {
+    const saved = Array.isArray(result[storageKey]) ? result[storageKey] : [];
+
+    document.querySelectorAll("#siteMap .map-layer").forEach(element => {
+      if (element.classList.contains("map-layer-selected") !== saved.includes(element.id)) {
+        element.click();
+      }
+    });
+
+    whenDone();
   });
 }
 
-// Function to click the button containing class "box-header"
-function clickBoxHeader() {
-  const boxHeaderButton = document.querySelector(".box-header");
-  if (boxHeaderButton) {
-    boxHeaderButton.click(); // Click the box-header button
-    console.log("Clicked the box-header button.");
-  } else {
-    console.log("Box-header button not found.");
+// Saving is only allowed after the saved themes have been restored
+let layersRestored = false;
+
+// Save after every click of the user on a theme (clicks made by this script are ignored)
+document.addEventListener("click", event => {
+  if (event.isTrusted && layersRestored && event.target.closest("#siteMap .map-layer")) {
+    // Short pause, so that bergfex can update the theme first
+    setTimeout(saveLayers, 200);
+  }
+}, true);
+
+// Function to close the theme list, but only if it is open
+function collapseThemeList() {
+  const header = document.querySelector("#siteMap .box-header");
+  if (header && header.parentElement.classList.contains("expanded")) {
+    header.click();
+    console.log("Closed the theme list.");
   }
 }
 
-// Function to click the fullscreen button
-function clickFullscreenButton() {
-  const fullscreenButton = document.querySelector(".leaflet-control-fullscreen-button.leaflet-bar-part.analytics-map-action-fullscreen");
-  if (fullscreenButton) {
-    fullscreenButton.click(); // Click the fullscreen button
-    console.log("Clicked the fullscreen button.");
-  } else {
-    console.log("Fullscreen button not found.");
+// Function to switch to fullscreen, but only if the map is not in fullscreen yet
+function enterFullscreen() {
+  const map = document.querySelector("#siteMap");
+  const button = document.querySelector("#siteMap .analytics-map-action-fullscreen");
+  if (!button) {
+    console.log("bergfex OnlyMap: fullscreen button not found.");
+  } else if (!map.classList.contains("leaflet-pseudo-fullscreen")) {
+    button.click();
+    console.log("Switched to fullscreen.");
   }
 }
 
-// Listen for clicks on the .icon-map button
-document.addEventListener('click', (event) => {
-  if (event.target.classList.contains('icon-map')) {
-    console.log("Map button clicked, waiting for page load...");
+// The map counts as visible when it is shown and its theme list exists
+function isMapVisible() {
+  const map = document.querySelector("#siteMap");
+  return Boolean(map && map.getClientRects().length > 0 && map.querySelector(".map-layer"));
+}
 
-    // Wait until the new page is loaded
+// Tidy up the map once each time it appears (click on the map icon or page reload)
+let mapWasVisible = false;
+
+setInterval(() => {
+  const mapIsVisible = isMapVisible();
+
+  if (mapIsVisible && !mapWasVisible) {
     setTimeout(() => {
-      // Click on elements with the "map-layer-selected" class
-      clickMapLayerSelected();
+      restoreLayers(() => {
+        layersRestored = true;
+        collapseThemeList();
+        enterFullscreen();
 
-      // Click the box-header button
-      clickBoxHeader();
-
-      // Click the fullscreen button
-      clickFullscreenButton();
-
-      // Optionally, you can still hide the fullscreen-content-container if needed
-      hideElement(".fullscreen-content-container");
-
-      console.log("Clicked on 'map-layer-selected' elements, box-header button, and fullscreen button.");
-    }, delayAfterPageLoad);
+        // Optionally, you can still hide the fullscreen-content-container if needed
+        hideElement(".fullscreen-content-container");
+      });
+    }, delayAfterMapAppears);
   }
-});
+
+  if (!mapIsVisible) {
+    layersRestored = false;
+  }
+
+  mapWasVisible = mapIsVisible;
+}, checkInterval);
 
 // Function to hide elements with the specified selector
 function hideElement(selector) {
   const element = document.querySelector(selector);
   if (element) {
     element.style.display = 'none';
-    console.log(`Hid element with selector: ${selector}`);
-  } else {
-    console.log(`Element with selector ${selector} not found.`);
   }
 }
