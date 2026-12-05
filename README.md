@@ -15,7 +15,7 @@ The extension collects and transmits no data. Your theme selection is stored loc
 
 ## Notes
 
-Unofficial, not affiliated with bergfex. If bergfex changes its website, the extension may stop working; please open an issue.
+Unofficial, not affiliated with bergfex. bergfex is a trademark of bergfex GmbH. If bergfex changes its website, the extension may stop working; please open an issue.
 
 ## License
 
