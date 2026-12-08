@@ -61,11 +61,44 @@ function enterFullscreen() {
   }
 }
 
+// Function to fold in the side panel of bergfex next to the full screen map.
+// bergfex unfolds it again by itself when the user clicks on a dot of the map,
+// so the details appear there with one click.
+function collapseSidePanel() {
+  const panel = document.querySelector(".fullscreen-content-container");
+  const toggle = document.querySelector(".fullscreen-content-toggle");
+  if (panel && toggle && panel.getBoundingClientRect().width > 0) {
+    toggle.click();
+    console.log("Folded in the side panel.");
+  }
+}
+
 // The map counts as visible when it is shown and its theme list exists
 function isMapVisible() {
   const map = document.querySelector("#siteMap");
   return Boolean(map && map.getClientRects().length > 0 && map.querySelector(".map-layer"));
 }
+
+// Time of the last click of the user on the map icon, in milliseconds
+let lastMapIconClick = 0;
+
+// How long after a click on the map icon the map still counts as opened by the user
+const mapIconClickWindow = 5000;
+
+document.addEventListener("click", event => {
+  if (event.isTrusted && event.target.closest(".icon-map")) {
+    lastMapIconClick = Date.now();
+  }
+}, true);
+
+// The page counts as "reloaded" only when the user pressed F5 or the reload button.
+// A page which was loaded by a click (for example on a dot of the map on another
+// bergfex website) is not a reload, so no fullscreen is forced there.
+const navigationEntry = performance.getEntriesByType("navigation")[0];
+const pageWasReloaded = Boolean(navigationEntry && navigationEntry.type === "reload");
+
+// True until the map has appeared for the first time after the page was reloaded
+let firstAppearance = pageWasReloaded;
 
 // Tidy up the map once each time it appears (click on the map icon or page reload)
 let mapWasVisible = false;
@@ -74,14 +107,20 @@ setInterval(() => {
   const mapIsVisible = isMapVisible();
 
   if (mapIsVisible && !mapWasVisible) {
+    // Full screen only when the user opened the map or the page was reloaded
+    const openedByUser = firstAppearance || Date.now() - lastMapIconClick < mapIconClickWindow;
+    firstAppearance = false;
+
     setTimeout(() => {
       restoreLayers(() => {
         layersRestored = true;
         collapseThemeList();
-        enterFullscreen();
 
-        // Optionally, you can still hide the fullscreen-content-container if needed
-        hideElement(".fullscreen-content-container");
+        if (openedByUser) {
+          enterFullscreen();
+          // Short pause, so that bergfex can build the side panel first
+          setTimeout(collapseSidePanel, delayAfterMapAppears);
+        }
       });
     }, delayAfterMapAppears);
   }
@@ -92,11 +131,3 @@ setInterval(() => {
 
   mapWasVisible = mapIsVisible;
 }, checkInterval);
-
-// Function to hide elements with the specified selector
-function hideElement(selector) {
-  const element = document.querySelector(selector);
-  if (element) {
-    element.style.display = 'none';
-  }
-}

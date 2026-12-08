@@ -2,9 +2,22 @@
   "manifest_version": 3,
   "name": "bergfex OnlyMap",
   "description": "Shows the bergfex map in full screen and switches off the map themes.",
-  "version": "0.7",
+  "version": "0.8",
   "permissions": [
     "storage"
+  ],
+  "host_permissions": [
+    "*://www.bergfex.at/*",
+    "*://www.bergfex.ch/*",
+    "*://www.bergfex.de/*",
+    "*://www.bergfex.it/*",
+    "*://www.bergfex.fr/*",
+    "*://www.bergfex.sk/*",
+    "*://www.bergfex.pl/*",
+    "*://www.bergfex.si/*",
+    "*://www.bergfex.es/*",
+    "*://www.bergfex.cz/*",
+    "*://*.bergfex.com/*"
   ],
   "content_scripts": [
     {
