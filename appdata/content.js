@@ -89,8 +89,14 @@ document.addEventListener("click", event => {
   }
 }, true);
 
-// True until the map has appeared for the first time after the page was loaded
-let firstAppearance = true;
+// The page counts as "reloaded" only when the user pressed F5 or the reload button.
+// A page which was loaded by a click (for example on a dot of the map on another
+// bergfex website) is not a reload, so no fullscreen is forced there.
+const navigationEntry = performance.getEntriesByType("navigation")[0];
+const pageWasReloaded = Boolean(navigationEntry && navigationEntry.type === "reload");
+
+// True until the map has appeared for the first time after the page was reloaded
+let firstAppearance = pageWasReloaded;
 
 // Tidy up the map once each time it appears (click on the map icon or page reload)
 let mapWasVisible = false;
