@@ -61,13 +61,15 @@ function enterFullscreen() {
   }
 }
 
-// Function to leave fullscreen, but only if the map is in fullscreen
-function leaveFullscreen() {
-  const map = document.querySelector("#siteMap");
-  const button = document.querySelector("#siteMap .analytics-map-action-fullscreen");
-  if (map && button && map.classList.contains("leaflet-pseudo-fullscreen")) {
-    button.click();
-    console.log("Left fullscreen to show the details.");
+// Function to fold in the side panel of bergfex next to the full screen map.
+// bergfex unfolds it again by itself when the user clicks on a dot of the map,
+// so the details appear there with one click.
+function collapseSidePanel() {
+  const panel = document.querySelector(".fullscreen-content-container");
+  const toggle = document.querySelector(".fullscreen-content-toggle");
+  if (panel && toggle && panel.getBoundingClientRect().width > 0) {
+    toggle.click();
+    console.log("Folded in the side panel.");
   }
 }
 
@@ -101,24 +103,11 @@ let firstAppearance = pageWasReloaded;
 // Tidy up the map once each time it appears (click on the map icon or page reload)
 let mapWasVisible = false;
 
-// Address of the page, to notice when bergfex switches to another page without a reload
-let lastPath = location.pathname;
-
 setInterval(() => {
   const mapIsVisible = isMapVisible();
 
-  // The user went to another page (for example by a click on a dot of the map):
-  // leave fullscreen, so that the details are not hidden behind the map
-  if (location.pathname !== lastPath) {
-    lastPath = location.pathname;
-    if (mapIsVisible) {
-      setTimeout(leaveFullscreen, delayAfterMapAppears);
-    }
-  }
-
   if (mapIsVisible && !mapWasVisible) {
-    // Full screen only when the user opened the map or the page was just loaded.
-    // When bergfex rebuilds the map after a click on a dot, the details stay visible.
+    // Full screen only when the user opened the map or the page was reloaded
     const openedByUser = firstAppearance || Date.now() - lastMapIconClick < mapIconClickWindow;
     firstAppearance = false;
 
@@ -129,9 +118,8 @@ setInterval(() => {
 
         if (openedByUser) {
           enterFullscreen();
-
-          // Optionally, you can still hide the fullscreen-content-container if needed
-          hideElement(".fullscreen-content-container");
+          // Short pause, so that bergfex can build the side panel first
+          setTimeout(collapseSidePanel, delayAfterMapAppears);
         }
       });
     }, delayAfterMapAppears);
@@ -143,11 +131,3 @@ setInterval(() => {
 
   mapWasVisible = mapIsVisible;
 }, checkInterval);
-
-// Function to hide elements with the specified selector
-function hideElement(selector) {
-  const element = document.querySelector(selector);
-  if (element) {
-    element.style.display = 'none';
-  }
-}
