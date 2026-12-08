@@ -61,6 +61,16 @@ function enterFullscreen() {
   }
 }
 
+// Function to leave fullscreen, but only if the map is in fullscreen
+function leaveFullscreen() {
+  const map = document.querySelector("#siteMap");
+  const button = document.querySelector("#siteMap .analytics-map-action-fullscreen");
+  if (map && button && map.classList.contains("leaflet-pseudo-fullscreen")) {
+    button.click();
+    console.log("Left fullscreen to show the details.");
+  }
+}
+
 // The map counts as visible when it is shown and its theme list exists
 function isMapVisible() {
   const map = document.querySelector("#siteMap");
@@ -85,8 +95,20 @@ let firstAppearance = true;
 // Tidy up the map once each time it appears (click on the map icon or page reload)
 let mapWasVisible = false;
 
+// Address of the page, to notice when bergfex switches to another page without a reload
+let lastPath = location.pathname;
+
 setInterval(() => {
   const mapIsVisible = isMapVisible();
+
+  // The user went to another page (for example by a click on a dot of the map):
+  // leave fullscreen, so that the details are not hidden behind the map
+  if (location.pathname !== lastPath) {
+    lastPath = location.pathname;
+    if (mapIsVisible) {
+      setTimeout(leaveFullscreen, delayAfterMapAppears);
+    }
+  }
 
   if (mapIsVisible && !mapWasVisible) {
     // Full screen only when the user opened the map or the page was just loaded.
