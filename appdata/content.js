@@ -67,6 +67,21 @@ function isMapVisible() {
   return Boolean(map && map.getClientRects().length > 0 && map.querySelector(".map-layer"));
 }
 
+// Time of the last click of the user on the map icon, in milliseconds
+let lastMapIconClick = 0;
+
+// How long after a click on the map icon the map still counts as opened by the user
+const mapIconClickWindow = 5000;
+
+document.addEventListener("click", event => {
+  if (event.isTrusted && event.target.closest(".icon-map")) {
+    lastMapIconClick = Date.now();
+  }
+}, true);
+
+// True until the map has appeared for the first time after the page was loaded
+let firstAppearance = true;
+
 // Tidy up the map once each time it appears (click on the map icon or page reload)
 let mapWasVisible = false;
 
@@ -74,14 +89,22 @@ setInterval(() => {
   const mapIsVisible = isMapVisible();
 
   if (mapIsVisible && !mapWasVisible) {
+    // Full screen only when the user opened the map or the page was just loaded.
+    // When bergfex rebuilds the map after a click on a dot, the details stay visible.
+    const openedByUser = firstAppearance || Date.now() - lastMapIconClick < mapIconClickWindow;
+    firstAppearance = false;
+
     setTimeout(() => {
       restoreLayers(() => {
         layersRestored = true;
         collapseThemeList();
-        enterFullscreen();
 
-        // Optionally, you can still hide the fullscreen-content-container if needed
-        hideElement(".fullscreen-content-container");
+        if (openedByUser) {
+          enterFullscreen();
+
+          // Optionally, you can still hide the fullscreen-content-container if needed
+          hideElement(".fullscreen-content-container");
+        }
       });
     }, delayAfterMapAppears);
   }
