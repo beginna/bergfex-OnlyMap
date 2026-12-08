@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "bergfex OnlyMap",
   "description": "Shows the bergfex map in full screen and switches off the map themes.",
-  "version": "0.7",
+  "version": "0.8",
   "permissions": [
     "storage"
   ],
